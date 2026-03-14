@@ -1,0 +1,40 @@
+# render.yaml — Render.com deployment configuration
+# ─────────────────────────────────────────────────────────────────────────────
+# Setup:
+#   1. Push this project to GitHub
+#   2. Go to https://render.com → New → Web Service
+#   3. Connect your GitHub repo
+#   4. Render auto-detects this file
+#   5. Add your environment variables in the Render dashboard:
+#        SECRET_KEY, ADMIN_USERNAME, ADMIN_PASSWORD, USER_USERNAME, USER_PASSWORD
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: mini-chatgpt
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT
+    plan: free
+
+    # Persistent disk so trained model survives deploys
+    disk:
+      name: model-storage
+      mountPath: /opt/render/project/src/model
+      sizeGB: 1
+
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true        # Render auto-generates a secure value
+      - key: ADMIN_USERNAME
+        sync: false                # You fill these in the Render dashboard
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: USER_USERNAME
+        sync: false
+      - key: USER_PASSWORD
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.11.0
